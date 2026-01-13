@@ -1,0 +1,28 @@
+entity User {
+	readonly id: String @uuid
+	readonly created_at: DateTime
+	readonly updated_at: DateTime
+	
+	first_name: String @pattern("^[A-Za-z]+$")
+	last_name: String @pattern("^[A-Za-z]+$")
+	virtual full_name: String
+	username: String @unique @pattern("^[a-zA-Z0-9_]{3,30}$")
+	email: String @unique
+	password_hash: String
+	posts: String[] @edge(
+	  in: Post.author_id,
+	  cardinality: one-to-many,
+	  cascade: true
+	)
+	
+	
+	view input {
+		use username, email;
+		virtual password: String @min(8);
+	}
+	
+	view output {
+		use id, created_at, updated_at, username, email;
+		virtual posts: Post[] @load(entity: Post, field: author_id);
+	}
+}
